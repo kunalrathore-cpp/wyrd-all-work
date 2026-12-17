@@ -1,0 +1,1 @@
+export { TriageStrip } from './TriageStrip';

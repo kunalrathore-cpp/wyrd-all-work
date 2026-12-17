@@ -2,10 +2,17 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import styles from './App.module.css';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { TriageStrip } from './components/TriageStrip';
+import { WorkList } from './components/WorkList';
 import { useStudioData } from './hooks/useStudioData';
 import { useTheme } from './hooks/useTheme';
 import type { ProductionScope } from './types/work';
 import { formatIsoFull } from './utils/date';
+import {
+  computeTriageSummary,
+  matchesTriageFilter,
+  type TriageFilterKey,
+} from './utils/triage';
 import {
   computeClientSummaries,
   computeScopeCounts,
@@ -23,6 +30,7 @@ export function App() {
   const { dataset, error, datasetState, setDatasetState } = useStudioData();
   const [productionScope, setProductionScope] = useState<ProductionScope>('all');
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
+  const [triageFilter, setTriageFilter] = useState<TriageFilterKey>('all');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -45,7 +53,7 @@ export function App() {
     [dataset],
   );
 
-  const visibleItems = useMemo(() => {
+  const scopedItems = useMemo(() => {
     if (!dataset) return [];
     return dataset.items.filter((item) => {
       if (selectedClient && item.client !== selectedClient) return false;
@@ -56,6 +64,18 @@ export function App() {
     });
   }, [dataset, selectedClient, productionScope]);
 
+  const triageSummary = useMemo(
+    () => (dataset ? computeTriageSummary(scopedItems, dataset.today) : null),
+    [scopedItems, dataset],
+  );
+
+  const displayedItems = useMemo(() => {
+    if (!dataset) return [];
+    return scopedItems.filter((item) =>
+      matchesTriageFilter(item, triageFilter, dataset.today),
+    );
+  }, [scopedItems, triageFilter, dataset]);
+
   if (error) {
     return (
       <div className={styles.errorBanner} role="alert">
@@ -64,12 +84,11 @@ export function App() {
     );
   }
 
-  if (!dataset) {
+  if (!dataset || !triageSummary) {
     return <div className={styles.statusMessage}>Loading studio workspace…</div>;
   }
 
   const pageTitle = selectedClient ?? SCOPE_LABELS[productionScope];
-  const activeCount = visibleItems.filter((item) => item.status !== 'done').length;
 
   return (
     <div className={styles.shell}>
@@ -101,16 +120,25 @@ export function App() {
             <p className={styles.eyebrow}>{selectedClient ? 'Client Focus' : 'Production'}</p>
             <h1 className={styles.title}>{pageTitle}</h1>
             <p className={styles.subtitle}>
-              {visibleItems.length} total items in view · {activeCount} active
+              {triageSummary.activeTotal} active across{' '}
+              {selectedClient ? '1 client' : `${dataset.clients.length} clients`} ·{' '}
+              {triageSummary.overdue + triageSummary.blocked > 0
+                ? `${triageSummary.overdue} overdue, ${triageSummary.blocked} blocked`
+                : 'nothing overdue or blocked'}
             </p>
           </header>
 
-          <section className={styles.shellPlaceholder} aria-label="Workspace shell status">
-            <strong>Step 2 Shell Ready:</strong> Warm Light &amp; Charcoal Dark themes, responsive
-            sidebar drawer, live production &amp; client counts, and Normal / Empty / 5× Load
-            dataset switcher are wired. Next step: 10:00 AM Triage Hierarchy, Urgency Sorting &amp;
-            Semantic Statuses.
-          </section>
+          <TriageStrip
+            summary={triageSummary}
+            activeFilter={triageFilter}
+            onSelectFilter={setTriageFilter}
+          />
+
+          <WorkList
+            items={displayedItems}
+            today={dataset.today}
+            people={dataset.people}
+          />
         </main>
       </div>
     </div>

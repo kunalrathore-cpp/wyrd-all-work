@@ -51,16 +51,6 @@
   color: var(--ink-soft);
 }
 
-.shellPlaceholder {
-  padding: 20px 22px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  color: var(--ink-soft);
-  font-size: 13.5px;
-  line-height: 1.6;
-}
-
 .statusMessage {
   padding: 48px 32px;
   color: var(--ink-soft);
