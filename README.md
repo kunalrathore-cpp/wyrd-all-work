@@ -1,59 +1,124 @@
-# All work — 10:00 AM Studio Triage Redesign
+# All work — Redesigning the 10:00 AM Studio Triage Screen
 
-A redesigned **All work** screen for Wyrd Media Labs built with **React, TypeScript, Vite, CSS Modules, and `pnpm`**, reading the live JSON files from [`data/`](data/).
+A redesign of Wyrd Media Labs' **All work** screen built with **React, TypeScript, Vite, CSS Modules, and `pnpm`**, powered directly by the live JSON files in [`data/`](data/).
 
----
-
-## 1. The 3 Questions at 10:00 AM
-
-When someone on the production team opens **All work** at 10:00 AM, they need answers in **under 5 seconds**:
-
-1. **What needs immediate action right now?**  
-   What is already overdue (`10` items in the baseline dataset), blocked (`4`), due today (`5`), or urgent — surfaced at the top without scanning 50 rows.
-2. **Where is work stuck internally vs. waiting on clients?**  
-   Separating **Blocked** jobs (internal/dependency stops) from **Client review** jobs (external sign-off, including overdue reviews that need chasing).
-3. **What is on my plate, and who or which client is overloaded?**  
-   Seeing individual active load + late/blocked risk across the 7 team members and 5 clients at a glance, with 1-click isolation.
+The goal was simple: when someone on the production team opens **All work** at **10:00 AM**, they shouldn't have to read 50 uniform rows to figure out what is late or stuck. Every critical question should be answerable in **under 5 seconds**—on a laptop or a phone, in light or dark mode, whether there are 0 jobs, 50 jobs, or 250 jobs.
 
 ---
 
-## 2. What Was Removed, Grouped, Moved — and Why
+## Visual Walkthrough (Before → After)
 
-| Change | What changed | Why (tied to user need) |
-|---|---|---|
-| **Reordered** | Replaced `WRD-101…150` ID order with **Needs attention now** → **Active & upcoming** → **Completed** (collapsed by default). | ID order buried overdue/blocked work (`WRD-128`, `WRD-146`) in the middle of the list and mixed `9` completed rows into morning triage. |
-| **Fixed status collisions** | Gave `Blocked` (crimson octagon), `Client review` (indigo eye), `In progress` (amber diamond), `To do`, and `Done` distinct shapes + tints, and muted `URGENT` tags on `Done` items. | The starter CSS gave `blocked`, `in_progress`, and `client_review` the exact same amber diamond, and showed loud red `URGENT` labels on finished work. |
-| **Removed / folded redundancy** | Removed the standalone `Brand` column when the brand name is already in the title (`50/50` items), folded `WRD-xxx` ID & `Type` into a quiet sub-line, and cut dead `#` sidebar links (`Admin`, `Hiring`). | Frees horizontal scan space on laptop and phone so the **Job Title** and **Relative Due (`4d overdue`, `Due today`)** anchor the eye immediately. |
-| **Hidden behind a click (zero data loss)** | Added a keyboard-accessible **Job Detail Drawer** (slide-over on desktop, bottom sheet on mobile) showing full `ID`, `Client`, `Brand`, `Type`, `Stage`, exact `Due` date, diagnostic alert, and resolved `Owner` cards. | Keeps the primary list scannable while preserving every piece of metadata one click away. |
-| **Grouped & wired navigation** | Wired sidebar `Shoots`, `Post`, `Deliveries` and `Clients` (with live active + risk badges) to real filters, plus a **Team Load** owner strip resolved from `people-and-clients.json`. | Turns cryptic initials (`MK · AK`) and static sidebar links into instant answers for Q2 and Q3. |
+| Desktop Light (`Shoots & Prep` Triage) | Desktop Dark (`Shoots & Prep` Triage) |
+| :---: | :---: |
+| ![Desktop Light View](public/screenshots/light.png) | ![Desktop Dark View](public/screenshots/dark.png) |
 
----
+| Mobile Light (375px Triage & Completed) | Mobile Dark (375px Triage & Completed) |
+| :---: | :---: |
+| ![Mobile Light View](public/screenshots/mobile_light.png) | ![Mobile Dark View](public/screenshots/mobile_dark.png) |
 
-## 3. States, Themes & Responsiveness
+<details>
+<summary>Original starting screen for comparison</summary>
 
-- **Three data states** switchable in the top bar without editing JSON: **Normal (50)**, **Empty (0)**, and **5× Load (250)** (deterministic campaign batches with unique IDs).
-- **Dual empty states:** Distinguishes an empty workspace (with `"Load normal data"` CTA) from a zero-match filter state (with `"Reset all filters"` CTA).
-- **5× Overloaded resilience:** Progressive per-section expansion (`25` initial items + `"Show more / Show all"`) and a 1-click **"Focus attention only"** toggle keep 250-item triage fast.
-- **Themes, persistence & viewports:** Warm paper light and warm studio charcoal dark themes (`prefers-color-scheme` + `localStorage`), URL-synced view/filter/dataset state (survives refresh cleanly), tested on desktop and mobile (`375px` two-row cards, drawer navigation, bottom-sheet job inspector).
+![Original Starting Screen](docs/starting-screen.png)
+
+</details>
 
 ---
 
-## 4. How AI Tools Were Used
+## 1. Why the Original Screen Broke at 10:00 AM
 
-I used an AI coding assistant as an engineering and UX sparring partner:
-- Audited the starter dataset and CSS/JS to quantify overdue, blocked, and redundant-column patterns.
-- Iterated step-by-step from strict TypeScript data modeling to design tokens, triage sorting rules, accessibility (keyboard focus restoration, dialog semantics, reduced motion), and responsive layout checks, reviewing and verifying each stage via `oxlint`, `tsc -b`, and browser inspection.
+Before touching any code, I inspected the starter markup, stylesheet, and the 50 items in [`data/work-items.json`](data/work-items.json) (with `today = 2026-11-20`). Five specific problems caused urgent work to disappear:
+
+1. **Status Collision:** In the starter CSS/JS, `in_progress`, `client_review`, and `blocked` all rendered with the exact same amber diamond. A job like **`WRD-128`**—which was **blocked** *and* **4 days overdue**—looked visually identical to normal work in progress.
+2. **Noise from Completed Work:** 9 out of 50 jobs were already `done`, yet they sat mixed inside the active list. Worse, finished jobs like `WRD-127` and `WRD-134` still displayed bright red `URGENT` labels—false alarms during morning standup.
+3. **Sorted by ID Instead of Urgency:** The table sorted sequentially from `WRD-101` to `WRD-150`, burying **10 overdue active items**, **5 due-today items**, and **4 blocked items** in the middle of the page.
+4. **Redundant Columns Eating Scan Space:** All **50 out of 50** job titles already contained the brand name (e.g., *"Location + props list for Sunrise Chai shoot"*), and 3 of the 5 clients only have one brand anyway. Showing separate `ID`, `Client`, and `Brand` columns pushed `WRD-xxx` into the prime left anchor and cramped narrower screens.
+5. **Cryptic Initials & Dead Links:** Owners only appeared as initials (`MK · AK`) without using [`data/people-and-clients.json`](data/people-and-clients.json), and sidebar links (`Shoots`, `Post`, `Deliveries`, and the 5 clients) were non-functional `#` links.
 
 ---
 
-## 5. Run Locally
+## 2. The 3 Questions at 10:00 AM (Answered in Under 5 Seconds)
 
-```bash
-pnpm install
-pnpm dev      # http://localhost:5173
-pnpm lint     # oxlint
-pnpm build    # tsc -b && vite build (copies data/ into dist/data/)
-pnpm preview
+### Question 1 — *"What needs my attention right now?"*
+- **How it's answered:** A 5-card **Triage Strip** right under the header immediately calls out **10 Overdue**, **4 Blocked**, **5 Due today**, and **8 Client review**, while the list itself automatically sorts and groups **Needs attention now** (`Overdue + Blocked` first, then `Overdue`, `Blocked`, `Due today`, and `Urgent`) at the very top with relative deadlines (`4d overdue`, `Due today`).
+
+### Question 2 — *"Where is work stuck internally vs. waiting on clients?"*
+- **How it's answered:** `Blocked` now has a crimson octagon stop badge and `Client review` has a slate-indigo eye badge (plus an overdue callout like `3 overdue` right inside the KPI card). Clicking either card isolates just internal blockers or client sign-offs in one click.
+
+### Question 3 — *"What is on my plate, and who or which client is overloaded?"*
+- **How it's answered:** A **Team Load** bar resolves initials against `people-and-clients.json` so you immediately see that Mihir (`11` active, `5!` at risk) and Sana (`12` active, `2!` at risk) carry the heaviest load, while Arjun has `3` of `4` active jobs stuck/late. One click filters to any person's queue, and sidebar client links carry red risk counters (`4!`) for accounts slipping behind.
+
+---
+
+## 3. What Was Removed, Grouped, Moved — and Why
+
+| Decision | What Changed | Why (Tied to User Need) |
+| :--- | :--- | :--- |
+| **Reordered** | Replaced ID order with **Needs attention now** → **Active & upcoming** → **Completed** (collapsed by default). | Surfaces late and blocked work immediately; hides 9 finished rows from morning triage without deleting them. |
+| **Removed / Folded** | Removed the standalone `Brand` column when already present in the title, moved `WRD-xxx` ID & `Type` into a muted sub-line, and cut dead `#` sidebar links (`Admin`, `Hiring`). | Gives the **Job Title** and **Relative Due Date** maximum clarity on both laptop and phone. |
+| **Fixed Semantics** | Separated `Blocked`, `Client review`, `In progress`, `To do`, and `Done` by color + icon shape, and muted `URGENT` tags on completed jobs. | Eliminates false alarms and makes internal blockers unmistakable at a glance. |
+| **Hidden Behind a Click** | Clicking any job row opens a **Job Detail Drawer** (right slide-over on desktop, bottom sheet on phone) with `ID`, `Client`, `Brand`, `Type`, `Stage`, exact `Due Date`, a plain-English diagnostic note, and resolved `Owner` cards. | Keeps the main list calm and scannable while preserving **100% of the data** one click away. |
+| **Grouped & Wired** | Mapped all 11 job types into sidebar stages (`Shoots`, `Post`, `Deliveries`) and wired all 5 `Clients` to live filters with active + risk counts. | Turns passive navigation into real 10 AM filtering tools. |
+
+---
+
+## 4. States, Themes, Persistence & Motion
+
+- **Three Live Data States (Top Bar):** Toggle **Normal (50)**, **Empty (0)**, and **5× Load (250)** anytime without touching JSON files.
+- **5× Overloaded Resilience:** Progressive per-section rendering (`25` items initially + `Show 30 more / Show all`) keeps DOM paint fast, paired with a **Focus attention only** toggle so high-volume queues stay manageable.
+- **Two Distinct Empty States:** Separates an empty workspace (`"Load normal data"` CTA) from a zero-match filter result (`"Reset all filters"` CTA).
+- **Light & Dark Editorial Themes:** Warm studio paper (`#f4f1e6`) and warm charcoal dark (`#151411`) tokens with a pre-paint script (zero theme flash), cross-tab sync, and a GPU-composited **top-right to bottom-left View Transitions sweep** (respecting `prefers-reduced-motion`).
+- **Refresh-Safe URL State:** Dataset mode, active filters, search query, focus mode, and open job drawer (`?job=WRD-128`) sync to validated URL query parameters so page refreshes never lose context, while default `/` stays completely clean.
+- **Clean Responsive Details:** No visible scrollbars cluttering the Team Load strip, desktop wraps all 7 owner pills cleanly, and mobile (`375px`) adapts into two-row triage cards with zero horizontal overflow.
+
+---
+
+## 5. How I Used Antigravity AI Agents (Human-Guided Step-by-Step)
+
+Instead of asking AI to generate a whole app in one shot, I treated **Antigravity** as a pair programmer while I acted as **product controller, UX reviewer, and mentor** at every step:
+
+1. **Product Alignment Before Code:** First, we analyzed the starter code and dataset together and independently derived the **3 10-AM questions**. Only after agreeing on the exact questions and UX cuts did we start setting up the repo.
+2. **Enforcing Step-by-Step Atomic Pacing:** Whenever the agent tried to jump ahead across multiple milestones at once, I paused it and enforced strict single-step commits—reviewing architecture, readability, and reusability before every `git commit`:
+   - `2de6fea` — Migrated the template repo cleanly to React + Vite + strict TypeScript (`pnpm`), keeping root `data/` as the single source of truth via a custom Vite plugin.
+   - `16b6ded` — Built centralized editorial Light/Dark CSS tokens and the responsive workspace shell; during review, caught and fixed a mobile off-screen keyboard-focus bug and improved screen-reader labels.
+   - `9af0bf3` — Built the pure triage sorting engine (`triage.ts`), clickable KPI strip, and semantic status badges; caught and fixed a tablet grid overflow edge case.
+   - `337284d` — Wired multi-facet search/filters, the Team Load strip, and the accessible `JobDetailDrawer` with keyboard focus restoration.
+   - `9c61dcf` — Added dual empty states and 5× overloaded pagination. When I tested a page refresh and noticed state resetting inconsistently, I guided the agent to introduce validated **URL query state** only for genuinely persistent view state (`useWorkspaceUrlState`).
+   - `6f8883c` — Spotted a clunky native horizontal scrollbar under Team Load in my own UI check, and directed the agent to hide scrollbars cleanly, wrap desktop owner pills, add a top-right-to-bottom-left theme sweep, and consolidate duplicate date helpers.
+3. **Browser Subagent QA & Skills Guardrails:** Used `.agents/skills` engineering checklists (`oxlint` zero warnings, strict `tsc -b`, GPU-only `transform`/`opacity` motion, `prefers-reduced-motion`) and Antigravity's browser subagent to verify desktop (`1280×800`) and mobile (`375×812`) views, page reloads, and zero console errors.
+
+---
+
+## 6. Project Structure & Running Locally
+
+```text
+src/
+├── App.tsx & App.module.css         # Top-level workspace composition
+├── components/
+│   ├── EmptyState/                  # Workspace-empty vs filtered-empty states
+│   ├── FilterBar/                   # Search ('/'), selects, Team Load strip, chips
+│   ├── JobDetailDrawer/             # Slide-over (desktop) / bottom sheet (mobile)
+│   ├── Sidebar/                     # Live stage + client risk navigation
+│   ├── StatusBadge/                 # Distinct semantic status & priority pills
+│   ├── TopBar/                      # Standup date, 3-state switcher, theme toggle
+│   ├── TriageStrip/                 # 5-second clickable KPI summary cards
+│   ├── WorkList/                    # Urgency buckets, progressive load, accessible rows
+│   └── icons/                       # Zero-dependency inline SVGs
+├── hooks/
+│   ├── useStudioData.ts             # Data fetch + abort cleanup + 3-state builder
+│   ├── useTheme.ts                  # Theme persistence, cross-tab sync, View Transition
+│   └── useWorkspaceUrlState.ts      # Refresh-safe URL query state
+├── styles/                          # Editorial CSS variables & base resets
+├── types/                           # Strict TypeScript domain models
+└── utils/                           # Pure date, triage, filter, URL & summary logic
 ```
 
-Data lives in [`data/work-items.json`](data/work-items.json) and [`data/people-and-clients.json`](data/people-and-clients.json) and is served directly by Vite in dev, preview, and static production builds.
+### Commands (`pnpm`)
+
+```bash
+pnpm install      # Install dependencies
+pnpm dev          # Start local dev server (http://localhost:5173)
+pnpm lint         # Run oxlint (0 warnings, 0 errors)
+pnpm build        # Type-check with tsc -b and build dist/ (including dist/data/)
+pnpm preview      # Preview production build locally
+```
