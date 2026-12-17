@@ -1,58 +1,59 @@
-# Frontend assignment: "What do I do first?"
+# All work — 10:00 AM Studio Triage Redesign
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesigned **All work** screen for Wyrd Media Labs built with **React, TypeScript, Vite, CSS Modules, and `pnpm`**, reading the live JSON files from [`data/`](data/).
 
-![The starting screen](docs/starting-screen.png)
+---
 
-All names, clients and brands in this repo are made up.
+## 1. The 3 Questions at 10:00 AM
 
-## Your task
+When someone on the production team opens **All work** at 10:00 AM, they need answers in **under 5 seconds**:
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+1. **What needs immediate action right now?**  
+   What is already overdue (`10` items in the baseline dataset), blocked (`4`), due today (`5`), or urgent — surfaced at the top without scanning 50 rows.
+2. **Where is work stuck internally vs. waiting on clients?**  
+   Separating **Blocked** jobs (internal/dependency stops) from **Client review** jobs (external sign-off, including overdue reviews that need chasing).
+3. **What is on my plate, and who or which client is overloaded?**  
+   Seeing individual active load + late/blocked risk across the 7 team members and 5 clients at a glance, with 1-click isolation.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+---
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+## 2. What Was Removed, Grouped, Moved — and Why
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+| Change | What changed | Why (tied to user need) |
+|---|---|---|
+| **Reordered** | Replaced `WRD-101…150` ID order with **Needs attention now** → **Active & upcoming** → **Completed** (collapsed by default). | ID order buried overdue/blocked work (`WRD-128`, `WRD-146`) in the middle of the list and mixed `9` completed rows into morning triage. |
+| **Fixed status collisions** | Gave `Blocked` (crimson octagon), `Client review` (indigo eye), `In progress` (amber diamond), `To do`, and `Done` distinct shapes + tints, and muted `URGENT` tags on `Done` items. | The starter CSS gave `blocked`, `in_progress`, and `client_review` the exact same amber diamond, and showed loud red `URGENT` labels on finished work. |
+| **Removed / folded redundancy** | Removed the standalone `Brand` column when the brand name is already in the title (`50/50` items), folded `WRD-xxx` ID & `Type` into a quiet sub-line, and cut dead `#` sidebar links (`Admin`, `Hiring`). | Frees horizontal scan space on laptop and phone so the **Job Title** and **Relative Due (`4d overdue`, `Due today`)** anchor the eye immediately. |
+| **Hidden behind a click (zero data loss)** | Added a keyboard-accessible **Job Detail Drawer** (slide-over on desktop, bottom sheet on mobile) showing full `ID`, `Client`, `Brand`, `Type`, `Stage`, exact `Due` date, diagnostic alert, and resolved `Owner` cards. | Keeps the primary list scannable while preserving every piece of metadata one click away. |
+| **Grouped & wired navigation** | Wired sidebar `Shoots`, `Post`, `Deliveries` and `Clients` (with live active + risk badges) to real filters, plus a **Team Load** owner strip resolved from `people-and-clients.json`. | Turns cryptic initials (`MK · AK`) and static sidebar links into instant answers for Q2 and Q3. |
 
-**Time:** about 5 hours in total. Take up to 5 days.
+---
 
-**AI tools are allowed.** Add a short note on how you used them.
+## 3. States, Themes & Responsiveness
 
-## Run it
+- **Three data states** switchable in the top bar without editing JSON: **Normal (50)**, **Empty (0)**, and **5× Load (250)** (deterministic campaign batches with unique IDs).
+- **Dual empty states:** Distinguishes an empty workspace (with `"Load normal data"` CTA) from a zero-match filter state (with `"Reset all filters"` CTA).
+- **5× Overloaded resilience:** Progressive per-section expansion (`25` initial items + `"Show more / Show all"`) and a 1-click **"Focus attention only"** toggle keep 250-item triage fast.
+- **Themes, persistence & viewports:** Warm paper light and warm studio charcoal dark themes (`prefers-color-scheme` + `localStorage`), URL-synced view/filter/dataset state (survives refresh cleanly), tested on desktop and mobile (`375px` two-row cards, drawer navigation, bottom-sheet job inspector).
 
-No install needed. From this folder:
+---
+
+## 4. How AI Tools Were Used
+
+I used an AI coding assistant as an engineering and UX sparring partner:
+- Audited the starter dataset and CSS/JS to quantify overdue, blocked, and redundant-column patterns.
+- Iterated step-by-step from strict TypeScript data modeling to design tokens, triage sorting rules, accessibility (keyboard focus restoration, dialog semantics, reduced motion), and responsive layout checks, reviewing and verifying each stage via `oxlint`, `tsc -b`, and browser inspection.
+
+---
+
+## 5. Run Locally
 
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+pnpm install
+pnpm dev      # http://localhost:5173
+pnpm lint     # oxlint
+pnpm build    # tsc -b && vite build (copies data/ into dist/data/)
+pnpm preview
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
-
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+Data lives in [`data/work-items.json`](data/work-items.json) and [`data/people-and-clients.json`](data/people-and-clients.json) and is served directly by Vite in dev, preview, and static production builds.

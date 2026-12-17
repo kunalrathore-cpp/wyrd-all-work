@@ -5,12 +5,19 @@ import { ChevronDownIcon } from '../icons/Icons';
 import styles from './WorkList.module.css';
 import { WorkRow } from './WorkRow';
 
+const INITIAL_SECTION_LIMIT = 25;
+const LOAD_MORE_STEP = 30;
+const OVERLOADED_THRESHOLD = 100;
+
 interface WorkListProps {
   items: WorkItem[];
+  totalDatasetItems: number;
   today: string;
   peopleByInitials: ReadonlyMap<string, Person>;
   selectedJobId: string | null;
   onSelectJob: (item: WorkItem, triggerEl: HTMLButtonElement) => void;
+  attentionOnly: boolean;
+  onToggleAttentionOnly: () => void;
 }
 
 interface WorkSectionProps {
@@ -22,9 +29,8 @@ interface WorkSectionProps {
   selectedJobId: string | null;
   onSelectJob: (item: WorkItem, triggerEl: HTMLButtonElement) => void;
   isAttention?: boolean;
-  collapsible?: boolean;
-  isExpanded?: boolean;
-  onToggleExpand?: () => void;
+  isExpanded: boolean;
+  onToggleExpand: () => void;
 }
 
 function WorkSection({
@@ -36,46 +42,46 @@ function WorkSection({
   selectedJobId,
   onSelectJob,
   isAttention = false,
-  collapsible = false,
-  isExpanded = true,
+  isExpanded,
   onToggleExpand,
 }: WorkSectionProps) {
+  const [limitState, setLimitState] = useState<{ itemCount: number; limit: number }>({
+    itemCount: items.length,
+    limit: INITIAL_SECTION_LIMIT,
+  });
+
+  const effectiveLimit =
+    limitState.itemCount === items.length ? limitState.limit : INITIAL_SECTION_LIMIT;
+
   if (items.length === 0) return null;
+
+  const visibleItems = items.slice(0, effectiveLimit);
+  const remainingCount = items.length - visibleItems.length;
 
   return (
     <section
       className={`${styles.section} ${isAttention ? styles.sectionAttention : ''}`}
       aria-label={title}
     >
-      {collapsible ? (
-        <button
-          type="button"
-          className={`${styles.sectionHeaderButton} ${
-            isExpanded ? styles.sectionHeaderButtonOpen : ''
-          }`}
-          aria-expanded={isExpanded}
-          onClick={onToggleExpand}
-        >
-          <div className={styles.sectionTitleGroup}>
-            <h2 className={styles.sectionTitle}>{title}</h2>
-            <span className={styles.sectionSubtitle}>{subtitle}</span>
-          </div>
-          <span className={styles.sectionCount}>
-            <span>{items.length}</span>
-            <ChevronDownIcon
-              className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ''}`}
-            />
-          </span>
-        </button>
-      ) : (
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionTitleGroup}>
-            <h2 className={styles.sectionTitle}>{title}</h2>
-            <span className={styles.sectionSubtitle}>{subtitle}</span>
-          </div>
-          <span className={styles.sectionCount}>{items.length}</span>
+      <button
+        type="button"
+        className={`${styles.sectionHeaderButton} ${
+          isExpanded ? styles.sectionHeaderButtonOpen : ''
+        }`}
+        aria-expanded={isExpanded}
+        onClick={onToggleExpand}
+      >
+        <div className={styles.sectionTitleGroup}>
+          <h2 className={styles.sectionTitle}>{title}</h2>
+          <span className={styles.sectionSubtitle}>{subtitle}</span>
         </div>
-      )}
+        <span className={styles.sectionCount}>
+          <span>{items.length}</span>
+          <ChevronDownIcon
+            className={`${styles.chevron} ${isExpanded ? styles.chevronOpen : ''}`}
+          />
+        </span>
+      </button>
 
       {isExpanded && (
         <>
@@ -87,7 +93,7 @@ function WorkSection({
             <span className={styles.columnHeaderRight}>Due</span>
           </div>
           <ul className={styles.list}>
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <WorkRow
                 key={item.id}
                 item={item}
@@ -98,6 +104,37 @@ function WorkSection({
               />
             ))}
           </ul>
+
+          {remainingCount > 0 && (
+            <div className={styles.loadMoreBar}>
+              <span>
+                Showing {visibleItems.length} of {items.length} in this group
+              </span>
+              <div className={styles.loadMoreActions}>
+                <button
+                  type="button"
+                  className={styles.loadMoreButton}
+                  onClick={() =>
+                    setLimitState({
+                      itemCount: items.length,
+                      limit: effectiveLimit + LOAD_MORE_STEP,
+                    })
+                  }
+                >
+                  Show {Math.min(LOAD_MORE_STEP, remainingCount)} more
+                </button>
+                <button
+                  type="button"
+                  className={styles.loadMoreButton}
+                  onClick={() =>
+                    setLimitState({ itemCount: items.length, limit: items.length })
+                  }
+                >
+                  Show all ({items.length})
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </section>
@@ -106,25 +143,50 @@ function WorkSection({
 
 export function WorkList({
   items,
+  totalDatasetItems,
   today,
   peopleByInitials,
   selectedJobId,
   onSelectJob,
+  attentionOnly,
+  onToggleAttentionOnly,
 }: WorkListProps) {
+  const [showAttention, setShowAttention] = useState(true);
+  const [showUpcoming, setShowUpcoming] = useState(true);
   const [showCompleted, setShowCompleted] = useState(false);
 
   const buckets = useMemo(() => bucketWorkItems(items, today), [items, today]);
 
-  if (items.length === 0) {
-    return (
-      <div className={styles.emptyNotice}>
-        No jobs in this view. Try adjusting or clearing your active filters.
-      </div>
-    );
-  }
+  const isOverloaded = totalDatasetItems > OVERLOADED_THRESHOLD;
+  const isFocusingAttention = isOverloaded && attentionOnly && buckets.attention.length > 0;
+
+  if (items.length === 0) return null;
 
   return (
     <div className={styles.sections}>
+      {isOverloaded && (
+        <div className={styles.overloadBanner} role="status">
+          <span>
+            <strong>High-volume mode ({totalDatasetItems} jobs):</strong> Ordered by urgency with
+            progressive sections so overdue and blocked work stays clear.
+          </span>
+          {buckets.attention.length > 0 && (
+            <button
+              type="button"
+              className={`${styles.overloadToggle} ${
+                isFocusingAttention ? styles.overloadToggleActive : ''
+              }`}
+              aria-pressed={isFocusingAttention}
+              onClick={onToggleAttentionOnly}
+            >
+              {isFocusingAttention
+                ? 'Show all buckets'
+                : `Focus attention only (${buckets.attention.length})`}
+            </button>
+          )}
+        </div>
+      )}
+
       <WorkSection
         title="Needs attention now"
         subtitle="Overdue, blocked, due today, or urgent"
@@ -134,30 +196,39 @@ export function WorkList({
         selectedJobId={selectedJobId}
         onSelectJob={onSelectJob}
         isAttention
+        isExpanded={showAttention}
+        onToggleExpand={() => setShowAttention((prev) => !prev)}
       />
 
-      <WorkSection
-        title="Active & upcoming"
-        subtitle="In motion or scheduled ahead"
-        items={buckets.upcoming}
-        today={today}
-        peopleByInitials={peopleByInitials}
-        selectedJobId={selectedJobId}
-        onSelectJob={onSelectJob}
-      />
+      {!isFocusingAttention && (
+        <>
+          <WorkSection
+            title="Active & upcoming"
+            subtitle="In motion or scheduled ahead"
+            items={buckets.upcoming}
+            today={today}
+            peopleByInitials={peopleByInitials}
+            selectedJobId={selectedJobId}
+            onSelectJob={onSelectJob}
+            isExpanded={showUpcoming}
+            onToggleExpand={() => setShowUpcoming((prev) => !prev)}
+          />
 
-      <WorkSection
-        title="Completed"
-        subtitle={showCompleted ? 'Shown for reference' : 'Collapsed to keep focus on active work'}
-        items={buckets.completed}
-        today={today}
-        peopleByInitials={peopleByInitials}
-        selectedJobId={selectedJobId}
-        onSelectJob={onSelectJob}
-        collapsible
-        isExpanded={showCompleted}
-        onToggleExpand={() => setShowCompleted((prev) => !prev)}
-      />
+          <WorkSection
+            title="Completed"
+            subtitle={
+              showCompleted ? 'Shown for reference' : 'Collapsed to keep focus on active work'
+            }
+            items={buckets.completed}
+            today={today}
+            peopleByInitials={peopleByInitials}
+            selectedJobId={selectedJobId}
+            onSelectJob={onSelectJob}
+            isExpanded={showCompleted}
+            onToggleExpand={() => setShowCompleted((prev) => !prev)}
+          />
+        </>
+      )}
     </div>
   );
 }

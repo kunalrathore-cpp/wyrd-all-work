@@ -5,18 +5,15 @@ import { applyDatasetState, fetchStudioDataset } from '../utils/dataset';
 interface UseStudioDataResult {
   dataset: StudioDataset | null;
   error: string | null;
-  datasetState: DatasetViewState;
-  setDatasetState: (state: DatasetViewState) => void;
 }
 
 /**
- * Loads the real JSON workspace data and applies the active dataset state
+ * Loads the real JSON workspace data once and derives the requested dataset view
  * (`normal`, `empty`, or `overloaded` 5x scale) cleanly with abort cleanup.
  */
-export function useStudioData(): UseStudioDataResult {
+export function useStudioData(datasetState: DatasetViewState): UseStudioDataResult {
   const [rawDataset, setRawDataset] = useState<StudioDataset | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [datasetState, setDatasetState] = useState<DatasetViewState>('normal');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -36,5 +33,5 @@ export function useStudioData(): UseStudioDataResult {
     return applyDatasetState(rawDataset, datasetState);
   }, [rawDataset, datasetState]);
 
-  return { dataset, error, datasetState, setDatasetState };
+  return { dataset, error };
 }

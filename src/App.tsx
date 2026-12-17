@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import styles from './App.module.css';
+import { EmptyState } from './components/EmptyState';
 import { FilterBar } from './components/FilterBar';
 import { JobDetailDrawer } from './components/JobDetailDrawer';
 import { Sidebar } from './components/Sidebar';
@@ -8,20 +9,15 @@ import { TriageStrip } from './components/TriageStrip';
 import { WorkList } from './components/WorkList';
 import { useStudioData } from './hooks/useStudioData';
 import { useTheme } from './hooks/useTheme';
+import { useWorkspaceUrlState } from './hooks/useWorkspaceUrlState';
 import type { ProductionScope, WorkItem } from './types/work';
 import { formatIsoFull } from './utils/date';
 import {
   applyWorkFilters,
   buildActiveFilterChips,
   computeOwnerWorkloads,
-  INITIAL_WORK_FILTERS,
-  type WorkFilters,
 } from './utils/filters';
-import {
-  computeTriageSummary,
-  matchesTriageFilter,
-  type TriageFilterKey,
-} from './utils/triage';
+import { computeTriageSummary, matchesTriageFilter } from './utils/triage';
 import {
   computeClientSummaries,
   computeScopeCounts,
@@ -36,34 +32,30 @@ const SCOPE_LABELS: Record<ProductionScope, string> = {
 };
 
 export function App() {
-  const { dataset, error, datasetState, setDatasetState } = useStudioData();
-  const [productionScope, setProductionScope] = useState<ProductionScope>('all');
-  const [selectedClient, setSelectedClient] = useState<string | null>(null);
-  const [triageFilter, setTriageFilter] = useState<TriageFilterKey>('all');
-  const [filters, setFilters] = useState<WorkFilters>(INITIAL_WORK_FILTERS);
-  const [selectedJob, setSelectedJob] = useState<WorkItem | null>(null);
+  const {
+    datasetState,
+    productionScope,
+    selectedClient,
+    triageFilter,
+    filters,
+    selectedJobId,
+    attentionOnly,
+    setDatasetState,
+    setProductionScope,
+    setSelectedClient,
+    setTriageFilter,
+    patchFilters,
+    setSelectedJobId,
+    toggleAttentionOnly,
+    clearAllFilters,
+  } = useWorkspaceUrlState();
+
+  const { dataset, error } = useStudioData(datasetState);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
 
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const drawerTriggerRef = useRef<HTMLButtonElement | null>(null);
-
-  const patchFilters = useCallback((patch: Partial<WorkFilters>) => {
-    setFilters((prev) => {
-      const next = { ...prev, ...patch };
-      if (patch.status === 'done') {
-        next.hideDone = false;
-      }
-      return next;
-    });
-  }, []);
-
-  const clearAllFilters = useCallback(() => {
-    setProductionScope('all');
-    setSelectedClient(null);
-    setTriageFilter('all');
-    setFilters(INITIAL_WORK_FILTERS);
-  }, []);
 
   const handleCloseSidebar = useCallback(() => {
     if (!isSidebarOpen) return;
@@ -73,24 +65,32 @@ export function App() {
     });
   }, [isSidebarOpen]);
 
-  const handleSelectJob = useCallback((item: WorkItem, triggerEl: HTMLButtonElement) => {
-    drawerTriggerRef.current = triggerEl;
-    setSelectedJob(item);
-  }, []);
+  const handleSelectJob = useCallback(
+    (item: WorkItem, triggerEl: HTMLButtonElement) => {
+      drawerTriggerRef.current = triggerEl;
+      setSelectedJobId(item.id);
+    },
+    [setSelectedJobId],
+  );
 
   const handleCloseDrawer = useCallback(() => {
-    setSelectedJob(null);
+    setSelectedJobId(null);
     requestAnimationFrame(() => {
       if (drawerTriggerRef.current?.isConnected) {
         drawerTriggerRef.current.focus();
       }
     });
-  }, []);
+  }, [setSelectedJobId]);
 
   const peopleByInitials = useMemo(
     () => new Map((dataset?.people ?? []).map((person) => [person.initials, person])),
     [dataset],
   );
+
+  const selectedJob = useMemo(() => {
+    if (!dataset || !selectedJobId) return null;
+    return dataset.items.find((item) => item.id === selectedJobId) ?? null;
+  }, [dataset, selectedJobId]);
 
   const scopeCounts = useMemo(
     () => (dataset ? computeScopeCounts(dataset.items) : { all: 0, shoots: 0, post: 0, deliveries: 0 }),
@@ -148,7 +148,17 @@ export function App() {
         onResetTriage: () => setTriageFilter('all'),
         onPatchFilters: patchFilters,
       }),
-    [productionScope, selectedClient, triageFilter, filters, peopleByInitials, patchFilters],
+    [
+      productionScope,
+      selectedClient,
+      triageFilter,
+      filters,
+      peopleByInitials,
+      setProductionScope,
+      setSelectedClient,
+      setTriageFilter,
+      patchFilters,
+    ],
   );
 
   if (error) {
@@ -182,10 +192,7 @@ export function App() {
         <TopBar
           todayFormatted={formatIsoFull(dataset.today)}
           datasetState={datasetState}
-          onChangeDatasetState={(nextState) => {
-            setSelectedJob(null);
-            setDatasetState(nextState);
-          }}
+          onChangeDatasetState={setDatasetState}
           theme={theme}
           onToggleTheme={toggleTheme}
           isSidebarOpen={isSidebarOpen}
@@ -220,13 +227,26 @@ export function App() {
             onClearAll={clearAllFilters}
           />
 
-          <WorkList
-            items={displayedItems}
-            today={dataset.today}
-            peopleByInitials={peopleByInitials}
-            selectedJobId={selectedJob?.id ?? null}
-            onSelectJob={handleSelectJob}
-          />
+          {displayedItems.length === 0 ? (
+            <EmptyState
+              variant={dataset.items.length === 0 ? 'workspace_empty' : 'filtered_empty'}
+              activeFilterCount={activeChips.length}
+              onResetFilters={clearAllFilters}
+              onRestoreNormalData={() => setDatasetState('normal')}
+            />
+          ) : (
+            <WorkList
+              key={datasetState}
+              items={displayedItems}
+              totalDatasetItems={dataset.items.length}
+              today={dataset.today}
+              peopleByInitials={peopleByInitials}
+              selectedJobId={selectedJob?.id ?? null}
+              onSelectJob={handleSelectJob}
+              attentionOnly={attentionOnly}
+              onToggleAttentionOnly={toggleAttentionOnly}
+            />
+          )}
         </main>
       </div>
 

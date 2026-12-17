@@ -26,7 +26,8 @@ export function useTheme(): [ThemeMode, () => void] {
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (event: MediaQueryListEvent) => {
+
+    const handleMediaChange = (event: MediaQueryListEvent) => {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored !== 'light' && stored !== 'dark') {
@@ -37,8 +38,19 @@ export function useTheme(): [ThemeMode, () => void] {
       }
     };
 
-    media.addEventListener('change', handleChange);
-    return () => media.removeEventListener('change', handleChange);
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return;
+      if (event.newValue === 'light' || event.newValue === 'dark') {
+        setTheme(event.newValue);
+      }
+    };
+
+    media.addEventListener('change', handleMediaChange);
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      media.removeEventListener('change', handleMediaChange);
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const toggleTheme = useCallback(() => {

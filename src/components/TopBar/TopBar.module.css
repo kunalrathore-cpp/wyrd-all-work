@@ -115,6 +115,11 @@
 }
 
 @media (max-width: 640px) {
+  .topBar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
   .datePrefix {
     display: none;
   }
@@ -126,5 +131,12 @@
 
   .themeLabel {
     display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .controls {
+    width: 100%;
+    justify-content: space-between;
   }
 }
