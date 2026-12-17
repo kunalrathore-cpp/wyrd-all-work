@@ -140,10 +140,10 @@ export function FilterBar({
         {ownerWorkloads.map(({ person, activeCount, attentionCount }) => {
           const isSelected = filters.owner === person.initials;
           const firstName = person.name.split(' ')[0] ?? person.name;
-          const accessibleLabel =
+          const tooltipText =
             attentionCount > 0
-              ? `${person.name}, ${person.role}: ${activeCount} active jobs, ${attentionCount} overdue or blocked`
-              : `${person.name}, ${person.role}: ${activeCount} active jobs`;
+              ? `${person.name} (${person.role}) — ${activeCount} active jobs, ${attentionCount} overdue or blocked`
+              : `${person.name} (${person.role}) — ${activeCount} active jobs`;
 
           return (
             <button
@@ -151,21 +151,23 @@ export function FilterBar({
               type="button"
               className={`${styles.ownerPill} ${isSelected ? styles.ownerPillActive : ''}`}
               aria-pressed={isSelected}
-              aria-label={accessibleLabel}
-              title={accessibleLabel}
+              title={tooltipText}
               onClick={() =>
                 onPatchFilters({ owner: isSelected ? null : person.initials })
               }
             >
               <span className={styles.ownerInitials}>{person.initials}</span>
               <span>{firstName}</span>
-              <span className={styles.ownerLoad} aria-hidden="true">
-                {activeCount}
+              <span className="sr-only">
+                {` (${person.name}, ${person.role})`}
               </span>
+              <span className={styles.ownerLoad}>{activeCount}</span>
+              <span className="sr-only">active</span>
               {attentionCount > 0 && (
-                <span className={styles.ownerRisk} aria-hidden="true">
-                  {attentionCount}!
-                </span>
+                <>
+                  <span className={styles.ownerRisk}>{attentionCount}!</span>
+                  <span className="sr-only">overdue or blocked</span>
+                </>
               )}
             </button>
           );

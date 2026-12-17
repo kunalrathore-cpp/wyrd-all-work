@@ -13,32 +13,33 @@
   --border-strong: #c8c1ad;
 
   --ink: #23211c;
-  --ink-soft: #524e45;
-  --muted: #706b5e;
-  --faint: #989283;
+  --ink-soft: #4c483f;
+  --muted: #5e594d;
+  --faint: #686357;
 
-  /* Semantic Status & Triage Tokens */
-  --danger: #b42b1f;
-  --bg-danger-soft: rgba(180, 43, 31, 0.08);
-  --bg-danger-tint: rgba(180, 43, 31, 0.14);
+  /* Semantic Status & Triage Tokens (WCAG AA >= 4.5:1) */
+  --danger: #a92419;
+  --danger-badge-text: #971d13;
+  --bg-danger-soft: rgba(180, 43, 31, 0.075);
+  --bg-danger-tint: rgba(180, 43, 31, 0.13);
 
-  --blocked: #9e2217;
+  --blocked: #9b2015;
   --bg-blocked-soft: rgba(158, 34, 23, 0.11);
 
-  --review: #2d4d8b;
-  --bg-review-soft: rgba(45, 77, 139, 0.1);
+  --review: #284785;
+  --bg-review-soft: rgba(45, 77, 139, 0.11);
 
-  --progress: #a8621b;
-  --bg-progress-soft: rgba(168, 98, 27, 0.11);
+  --progress: #8f5011;
+  --bg-progress-soft: rgba(168, 98, 27, 0.12);
 
-  --todo: #666155;
-  --bg-todo-soft: rgba(102, 97, 85, 0.1);
+  --todo: #555046;
+  --bg-todo-soft: rgba(102, 97, 85, 0.11);
 
-  --done: #4a6637;
-  --bg-done-soft: rgba(74, 102, 55, 0.11);
+  --done: #3e592d;
+  --bg-done-soft: rgba(74, 102, 55, 0.12);
 
   --brand-gold: #f5c400;
-  --bg-gold-soft: rgba(245, 196, 0, 0.22);
+  --bg-gold-soft: rgba(245, 196, 0, 0.24);
 
   /* Typography */
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -70,33 +71,34 @@
   --bg-surface: #1f1d18;
   --bg-surface-hover: #28251f;
   --bg-surface-elevated: #26231d;
-  --bg-subtle: rgba(241, 237, 227, 0.055);
+  --bg-subtle: rgba(241, 237, 227, 0.06);
 
   --border: #302c24;
   --border-strong: #464136;
 
   --ink: #f1ede3;
-  --ink-soft: #c7c1b4;
-  --muted: #9a9486;
-  --faint: #706b5f;
+  --ink-soft: #d1cbc0;
+  --muted: #b1aa9c;
+  --faint: #9f988a;
 
-  --danger: #f27466;
-  --bg-danger-soft: rgba(242, 116, 102, 0.12);
-  --bg-danger-tint: rgba(242, 116, 102, 0.2);
+  --danger: #ff8e80;
+  --danger-badge-text: #ffaba0;
+  --bg-danger-soft: rgba(242, 116, 102, 0.11);
+  --bg-danger-tint: rgba(242, 116, 102, 0.18);
 
-  --blocked: #ff8678;
+  --blocked: #ff9a8d;
   --bg-blocked-soft: rgba(255, 134, 120, 0.16);
 
-  --review: #8ab0f8;
+  --review: #9bbcfb;
   --bg-review-soft: rgba(138, 176, 248, 0.15);
 
-  --progress: #e5a353;
+  --progress: #f0b163;
   --bg-progress-soft: rgba(229, 163, 83, 0.15);
 
-  --todo: #a6a092;
-  --bg-todo-soft: rgba(166, 160, 146, 0.13);
+  --todo: #cac4b7;
+  --bg-todo-soft: rgba(166, 160, 146, 0.16);
 
-  --done: #8db972;
+  --done: #9ac67f;
   --bg-done-soft: rgba(141, 185, 114, 0.14);
 
   --brand-gold: #f5c400;

@@ -102,7 +102,7 @@ export function Sidebar({
           <nav className={styles.navList} aria-label="Client filter">
             {clientSummaries.map((client) => {
               const isActive = selectedClient === client.name;
-              const accessibleLabel =
+              const tooltipLabel =
                 client.attentionCount > 0
                   ? `${client.name}: ${client.activeCount} active jobs, ${client.attentionCount} needing immediate attention`
                   : `${client.name}: ${client.activeCount} active jobs`;
@@ -113,12 +113,11 @@ export function Sidebar({
                   type="button"
                   className={`${styles.navButton} ${isActive ? styles.navButtonActive : ''}`}
                   aria-pressed={isActive}
-                  aria-label={accessibleLabel}
                   onClick={() => {
                     onSelectClient(isActive ? null : client.name);
                     onClose();
                   }}
-                  title={accessibleLabel}
+                  title={tooltipLabel}
                 >
                   <span className={styles.navLeft}>
                     {client.attentionCount > 0 && (
@@ -126,11 +125,15 @@ export function Sidebar({
                     )}
                     <span className={styles.navText}>{client.name}</span>
                   </span>
-                  <span className={styles.navCount} aria-hidden="true">
+                  <span className={styles.navCount}>
                     {client.attentionCount > 0 && (
-                      <span className={styles.riskCount}>{client.attentionCount}!</span>
+                      <>
+                        <span className={styles.riskCount}>{client.attentionCount}!</span>
+                        <span className="sr-only">needing immediate attention,</span>
+                      </>
                     )}
                     <span>{client.activeCount}</span>
+                    <span className="sr-only">active</span>
                   </span>
                 </button>
               );

@@ -13,8 +13,8 @@ const BASE_URL = import.meta.env.BASE_URL.endsWith('/')
 
 export async function fetchStudioDataset(signal?: AbortSignal): Promise<StudioDataset> {
   const [workRes, metaRes] = await Promise.all([
-    fetch(`${BASE_URL}data/work-items.json`, { signal }),
-    fetch(`${BASE_URL}data/people-and-clients.json`, { signal }),
+    fetch(`${BASE_URL}data/work-items.json`, { signal, credentials: 'same-origin' }),
+    fetch(`${BASE_URL}data/people-and-clients.json`, { signal, credentials: 'same-origin' }),
   ]);
 
   if (!workRes.ok) {

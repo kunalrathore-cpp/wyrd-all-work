@@ -89,7 +89,25 @@ Instead of asking AI to generate a whole app in one shot, I treated **Antigravit
 
 ---
 
-## 6. Project Structure & Running Locally
+## 6. Why Vite + React, TypeScript & `pnpm`?
+
+Instead of editing the starter's single HTML/script setup directly, I upgraded the toolchain to match how modern production frontend teams ship maintainable UI:
+
+1. **Why Vite + React instead of plain HTML, CSS, and JavaScript?**
+   - **Component isolation & state sync:** The redesigned screen coordinates a live KPI strip, multi-facet filters, owner workload pills, URL query persistence, 3 dataset modes (`Normal`, `Empty`, `Overloaded 5×`), and an accessible detail drawer. In plain DOM-manipulation JS, keeping those views synchronized quickly degrades into fragile imperative `querySelector` updates; React's declarative components keep every view derived from one source of truth.
+   - **Scoped styling & fast production bundling:** Vite gives sub-second HMR during development, CSS Modules (`*.module.css`) prevent style leakage across components without runtime CSS-in-JS overhead, and `vite build` outputs a minified, hashed production bundle ready for Vercel/Netlify/GitHub Pages.
+
+2. **Why TypeScript instead of JavaScript?**
+   - **Strict domain contracts:** The workspace relies on union statuses (`to_do`, `in_progress`, `client_review`, `blocked`, `done`), priorities, ISO due dates, dataset modes, and URL query parsing. With strict TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`), invalid status mappings, nullable lookup lookups (`Record<string, Person>`), or broken triage props fail at compile time (`tsc -b`) instead of failing silently in the browser.
+   - **Safer refactoring:** Splitting pure business logic (`triage.ts`, `filters.ts`, `urlState.ts`) from UI components stays self-documenting and refactor-safe for any reviewer reading the codebase.
+
+3. **Why `pnpm` instead of `npm`?**
+   - **Speed & disk efficiency:** `pnpm` uses a content-addressable store with hard links, avoiding duplicate `node_modules` copies and running installs significantly faster.
+   - **Strict dependency resolution:** Unlike `npm`'s flat hoisting, `pnpm` blocks accidental phantom imports (using packages not declared in `package.json`), keeping the build clean and reproducible.
+
+---
+
+## 7. Project Structure & Running Locally
 
 ```text
 src/
@@ -120,5 +138,5 @@ pnpm install      # Install dependencies
 pnpm dev          # Start local dev server (http://localhost:5173)
 pnpm lint         # Run oxlint (0 warnings, 0 errors)
 pnpm build        # Type-check with tsc -b and build dist/ (including dist/data/)
-pnpm preview      # Preview production build locally
+pnpm preview      # Preview production build locally (run Lighthouse audits here, not on dev)
 ```
