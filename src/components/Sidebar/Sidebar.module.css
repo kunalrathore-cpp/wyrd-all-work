@@ -150,6 +150,7 @@
     inset: 0;
     background: rgba(15, 14, 11, 0.48);
     z-index: 40;
+    animation: backdropFadeIn var(--duration-base) var(--ease-out-expo);
   }
 
   .sidebar {
@@ -161,8 +162,8 @@
     visibility: hidden;
     transform: translateX(-100%);
     transition:
-      transform var(--transition-fast),
-      visibility var(--transition-fast);
+      transform var(--duration-base) var(--ease-out-expo),
+      visibility var(--duration-base) var(--ease-out-expo);
     box-shadow: var(--shadow-drawer);
   }
 
@@ -175,5 +176,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

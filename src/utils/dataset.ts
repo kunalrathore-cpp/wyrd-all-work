@@ -5,6 +5,7 @@ import type {
   WorkItem,
   WorkItemsPayload,
 } from '../types/work';
+import { shiftIsoDate } from './date';
 
 const BASE_URL = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -34,15 +35,6 @@ export async function fetchStudioDataset(signal?: AbortSignal): Promise<StudioDa
     people: metaData.people,
     clients: metaData.clients,
   };
-}
-
-function shiftIsoDate(isoDate: string, deltaDays: number): string {
-  const parts = isoDate.split('-').map(Number);
-  const year = parts[0] ?? 2026;
-  const month = parts[1] ?? 11;
-  const day = parts[2] ?? 20;
-  const date = new Date(Date.UTC(year, month - 1, day + deltaDays));
-  return date.toISOString().slice(0, 10);
 }
 
 /**

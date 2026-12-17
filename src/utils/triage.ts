@@ -1,5 +1,5 @@
 import type { WorkItem, WorkPriority, WorkStatus } from '../types/work';
-import { formatIsoShort } from './date';
+import { formatIsoShort, toUtcDayMs } from './date';
 
 export type TriageFilterKey =
   | 'all'
@@ -47,14 +47,6 @@ const STATUS_WEIGHT: Record<WorkStatus, number> = {
   todo: 2,
   done: 1,
 };
-
-function toUtcDayMs(isoDate: string): number {
-  const parts = isoDate.split('-').map(Number);
-  const year = parts[0] ?? 2026;
-  const month = parts[1] ?? 1;
-  const day = parts[2] ?? 1;
-  return Date.UTC(year, month - 1, day);
-}
 
 /** Computes exact whole-day offset (`due - today`) independent of local timezone. */
 export function diffDaysFromToday(dueIso: string, todayIso: string): number {

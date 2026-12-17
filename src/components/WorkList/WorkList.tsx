@@ -84,7 +84,7 @@ function WorkSection({
       </button>
 
       {isExpanded && (
-        <>
+        <div className={styles.sectionBody}>
           <div className={styles.columnHeader} aria-hidden="true">
             <span>Job</span>
             <span>Status</span>
@@ -135,7 +135,7 @@ function WorkSection({
               </div>
             </div>
           )}
-        </>
+        </div>
       )}
     </section>
   );

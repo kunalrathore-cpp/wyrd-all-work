@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_KEY = 'wyrd-theme';
+
+interface ViewTransitionHandle {
+  ready: Promise<void>;
+}
+
+interface DocumentWithViewTransition {
+  startViewTransition?: (updateCallback: () => void) => ViewTransitionHandle;
+}
 
 function getInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined') {
@@ -17,7 +26,16 @@ function getInitialTheme(): ThemeMode {
   return 'light';
 }
 
-export function useTheme(): [ThemeMode, () => void] {
+function persistTheme(next: ThemeMode): void {
+  document.documentElement.setAttribute('data-theme', next);
+  try {
+    localStorage.setItem(STORAGE_KEY, next);
+  } catch {
+    // Ignore storage write errors in restricted browsing contexts.
+  }
+}
+
+export function useTheme(): [ThemeMode, (event?: MouseEvent<HTMLButtonElement>) => void] {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
@@ -53,17 +71,56 @@ export function useTheme(): [ThemeMode, () => void] {
     };
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Ignore storage write errors in restricted browsing contexts.
+  const toggleTheme = useCallback(
+    (event?: MouseEvent<HTMLButtonElement>) => {
+      const next: ThemeMode = theme === 'light' ? 'dark' : 'light';
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const doc = document as Document & DocumentWithViewTransition;
+
+      if (prefersReducedMotion || typeof doc.startViewTransition !== 'function') {
+        setTheme(next);
+        persistTheme(next);
+        return;
       }
-      return next;
-    });
-  }, []);
+
+      const rect = event?.currentTarget.getBoundingClientRect();
+      const hasButtonOrigin = rect && rect.width > 0 && rect.height > 0;
+      const originX = hasButtonOrigin ? rect.left + rect.width / 2 : window.innerWidth - 28;
+      const originY = hasButtonOrigin ? rect.top + rect.height / 2 : 24;
+
+      const maxX = Math.max(originX, window.innerWidth - originX);
+      const maxY = Math.max(originY, window.innerHeight - originY);
+      const endRadius = Math.hypot(maxX, maxY);
+
+      const transition = doc.startViewTransition(() => {
+        flushSync(() => {
+          setTheme(next);
+        });
+        persistTheme(next);
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${originX}px ${originY}px)`,
+                `circle(${endRadius}px at ${originX}px ${originY}px)`,
+              ],
+            },
+            {
+              duration: 500,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          );
+        })
+        .catch(() => {
+          // Ignore aborted transitions when rapidly toggling themes.
+        });
+    },
+    [theme],
+  );
 
   return [theme, toggleTheme];
 }

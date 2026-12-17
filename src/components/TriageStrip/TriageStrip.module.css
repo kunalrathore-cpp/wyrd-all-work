@@ -24,6 +24,11 @@
 .card:hover {
   background: var(--bg-surface-hover);
   border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.card:active {
+  transform: scale(0.985);
 }
 
 .cardActive {

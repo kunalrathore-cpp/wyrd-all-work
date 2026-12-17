@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { MouseEvent, RefObject } from 'react';
 import type { ThemeMode } from '../../hooks/useTheme';
 import type { DatasetViewState } from '../../types/work';
 import { MenuIcon, MoonIcon, SunIcon } from '../icons/Icons';
@@ -9,7 +9,7 @@ interface TopBarProps {
   datasetState: DatasetViewState;
   onChangeDatasetState: (state: DatasetViewState) => void;
   theme: ThemeMode;
-  onToggleTheme: () => void;
+  onToggleTheme: (event?: MouseEvent<HTMLButtonElement>) => void;
   isSidebarOpen: boolean;
   onOpenSidebar: () => void;
   menuButtonRef: RefObject<HTMLButtonElement | null>;
@@ -72,7 +72,7 @@ export function TopBar({
         <button
           type="button"
           className={styles.themeButton}
-          onClick={onToggleTheme}
+          onClick={(event) => onToggleTheme(event)}
           aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
         >
           {theme === 'light' ? <MoonIcon /> : <SunIcon />}

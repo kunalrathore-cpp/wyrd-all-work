@@ -3,6 +3,7 @@
   inset: 0;
   background: rgba(15, 14, 11, 0.45);
   z-index: 60;
+  animation: backdropFade var(--duration-base) var(--ease-out-expo);
 }
 
 .drawer {
@@ -18,6 +19,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: drawerSlideIn 260ms var(--ease-out-expo);
 }
 
 .header {
@@ -222,5 +224,37 @@
     border-top: 1px solid var(--border);
     border-radius: 16px 16px 0 0;
     box-shadow: var(--shadow-sheet);
+    animation: sheetSlideUp 280ms var(--ease-out-expo);
+  }
+}
+
+@keyframes backdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0.6;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
