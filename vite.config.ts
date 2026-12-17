@@ -1,40 +1,46 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
+import type { Connect } from 'vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
+/** Serves JSON files from the root `data/` folder safely (preventing path traversal). */
+function createDataMiddleware(dataDir: string): Connect.NextHandleFunction {
+  const safePrefix = dataDir.endsWith(sep) ? dataDir : `${dataDir}${sep}`;
+
+  return (req, res, next) => {
+    const cleanPath = (req.url ?? '').split('?')[0]?.replace(/^\/+/, '') ?? '';
+    if (!cleanPath) {
+      next();
+      return;
+    }
+
+    const targetFile = resolve(dataDir, cleanPath);
+    if (!targetFile.startsWith(safePrefix) || !existsSync(targetFile)) {
+      next();
+      return;
+    }
+
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(readFileSync(targetFile));
+  };
+}
+
 /**
- * Keeps the assignment's root `data/` folder as the single source of truth
- * in dev, preview, and static production builds (dist/data/).
+ * Keeps the assignment's root `data/` directory as the single source of truth
+ * across `vite dev`, `vite preview`, and static `dist/data/` builds.
  */
 function studioDataPlugin(): Plugin {
   const dataDir = resolve(import.meta.dirname, 'data');
+  const dataMiddleware = createDataMiddleware(dataDir);
 
   return {
     name: 'studio-data-plugin',
     configureServer(server) {
-      server.middlewares.use('/data', (req, res, next) => {
-        const cleanPath = (req.url ?? '').split('?')[0]?.replace(/^\/+/, '') ?? '';
-        const targetFile = resolve(dataDir, cleanPath);
-        if (!cleanPath || !targetFile.startsWith(dataDir) || !existsSync(targetFile)) {
-          next();
-          return;
-        }
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(readFileSync(targetFile));
-      });
+      server.middlewares.use('/data', dataMiddleware);
     },
     configurePreviewServer(server) {
-      server.middlewares.use('/data', (req, res, next) => {
-        const cleanPath = (req.url ?? '').split('?')[0]?.replace(/^\/+/, '') ?? '';
-        const targetFile = resolve(dataDir, cleanPath);
-        if (!cleanPath || !targetFile.startsWith(dataDir) || !existsSync(targetFile)) {
-          next();
-          return;
-        }
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(readFileSync(targetFile));
-      });
+      server.middlewares.use('/data', dataMiddleware);
     },
     closeBundle() {
       const outDataDir = resolve(import.meta.dirname, 'dist', 'data');
