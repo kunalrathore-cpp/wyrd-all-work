@@ -13,6 +13,7 @@
 
 .main {
   flex: 1;
+  min-width: 0;
   padding: 28px 36px 56px;
   max-width: 1200px;
   width: 100%;
@@ -68,8 +69,38 @@
   color: var(--danger);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
   .main {
-    padding: 20px 16px 44px;
+    padding: 24px 26px 48px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .main {
+    padding: 20px 22px 48px;
+  }
+
+  .pageHead {
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 14px 14px 36px;
+  }
+
+  .pageHead {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .subtitle {
+    font-size: 14px;
   }
 }

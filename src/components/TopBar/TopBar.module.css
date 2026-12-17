@@ -125,9 +125,9 @@
   transform: scale(0.97);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .topBar {
-    padding: 10px 16px;
+    padding: 10px 22px;
   }
 
   .menuButton {
@@ -135,29 +135,47 @@
   }
 }
 
-@media (max-width: 640px) {
-  .topBar {
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-
+@media (max-width: 860px) {
   .datePrefix {
-    display: none;
-  }
-
-  .stateButton {
-    padding: 5px 7px;
-    font-size: 11px;
-  }
-
-  .themeLabel {
     display: none;
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 640px) {
+  .topBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'left theme'
+      'states states';
+    gap: 8px 10px;
+    padding: 10px 14px;
+  }
+
+  .left {
+    grid-area: left;
+  }
+
   .controls {
+    display: contents;
+  }
+
+  .themeButton {
+    grid-area: theme;
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+
+  .stateGroup {
+    grid-area: states;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    justify-content: space-between;
+  }
+
+  .stateButton {
+    padding: 6px 6px;
+    font-size: 11px;
+    text-align: center;
   }
 }

@@ -88,7 +88,7 @@ function WorkSection({
           <div className={styles.columnHeader} aria-hidden="true">
             <span>Job</span>
             <span>Status</span>
-            <span>Priority</span>
+            <span className={styles.columnHeaderPriority}>Priority</span>
             <span>Owners</span>
             <span className={styles.columnHeaderRight}>Due</span>
           </div>

@@ -116,6 +116,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  contain: layout;
   overflow-x: auto;
   padding-bottom: 2px;
   scrollbar-width: none;
@@ -126,9 +129,10 @@
   display: none;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 641px) {
   .ownerStrip {
     flex-wrap: wrap;
+    contain: none;
     overflow-x: visible;
   }
 }
@@ -264,12 +268,49 @@
   color: var(--ink);
 }
 
+@media (max-width: 820px) {
+  .searchBox {
+    flex: 1 1 100%;
+  }
+
+  .selectGroup {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+}
+
 @media (max-width: 640px) {
+  .wrapper {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
   .shortcutHint {
     display: none;
   }
 
+  .ownerStrip {
+    gap: 6px;
+    padding-right: 18px;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent 100%);
+  }
+
+  .ownerPill {
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 360px) {
   .selectGroup {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .toggleButton {
+    grid-column: 1 / -1;
     width: 100%;
   }
 }

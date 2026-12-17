@@ -14,6 +14,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
 }
 
@@ -143,7 +144,13 @@
   line-height: 1.45;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
+  .sidebar {
+    width: 220px;
+  }
+}
+
+@media (max-width: 1024px) {
   .backdrop {
     display: block;
     position: fixed;
@@ -154,6 +161,7 @@
   }
 
   .sidebar {
+    width: min(280px, 84vw);
     position: fixed;
     left: 0;
     top: 0;
@@ -176,6 +184,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 32px;
+    height: 32px;
   }
 }
 

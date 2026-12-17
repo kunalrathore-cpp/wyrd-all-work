@@ -87,27 +87,65 @@
   color: var(--muted);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .strip {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .strip > button:last-child {
-    grid-column: 1 / -1;
+    margin-bottom: 18px;
   }
 
   .card {
-    padding: 10px 12px;
+    padding: 10px 11px;
+  }
+
+  .valueRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .count {
+    font-size: 21px;
+  }
+
+  .hint {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 640px) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .card {
+    padding: 9px 11px;
+    gap: 3px;
+  }
+
+  .valueRow {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
   }
 
   .count {
     font-size: 20px;
+  }
+
+  .strip > button:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+  }
+
+  .strip > button:last-child .valueRow {
+    width: auto;
+    gap: 10px;
   }
 }
