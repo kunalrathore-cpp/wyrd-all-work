@@ -8,7 +8,9 @@ import { WorkRow } from './WorkRow';
 interface WorkListProps {
   items: WorkItem[];
   today: string;
-  people: Person[];
+  peopleByInitials: ReadonlyMap<string, Person>;
+  selectedJobId: string | null;
+  onSelectJob: (item: WorkItem, triggerEl: HTMLButtonElement) => void;
 }
 
 interface WorkSectionProps {
@@ -17,6 +19,8 @@ interface WorkSectionProps {
   items: WorkItem[];
   today: string;
   peopleByInitials: ReadonlyMap<string, Person>;
+  selectedJobId: string | null;
+  onSelectJob: (item: WorkItem, triggerEl: HTMLButtonElement) => void;
   isAttention?: boolean;
   collapsible?: boolean;
   isExpanded?: boolean;
@@ -29,6 +33,8 @@ function WorkSection({
   items,
   today,
   peopleByInitials,
+  selectedJobId,
+  onSelectJob,
   isAttention = false,
   collapsible = false,
   isExpanded = true,
@@ -87,6 +93,8 @@ function WorkSection({
                 item={item}
                 today={today}
                 peopleByInitials={peopleByInitials}
+                isSelected={selectedJobId === item.id}
+                onSelect={onSelectJob}
               />
             ))}
           </ul>
@@ -96,20 +104,21 @@ function WorkSection({
   );
 }
 
-export function WorkList({ items, today, people }: WorkListProps) {
+export function WorkList({
+  items,
+  today,
+  peopleByInitials,
+  selectedJobId,
+  onSelectJob,
+}: WorkListProps) {
   const [showCompleted, setShowCompleted] = useState(false);
-
-  const peopleByInitials = useMemo(
-    () => new Map(people.map((person) => [person.initials, person])),
-    [people],
-  );
 
   const buckets = useMemo(() => bucketWorkItems(items, today), [items, today]);
 
   if (items.length === 0) {
     return (
       <div className={styles.emptyNotice}>
-        No jobs in this view. Try another filter or dataset state.
+        No jobs in this view. Try adjusting or clearing your active filters.
       </div>
     );
   }
@@ -122,6 +131,8 @@ export function WorkList({ items, today, people }: WorkListProps) {
         items={buckets.attention}
         today={today}
         peopleByInitials={peopleByInitials}
+        selectedJobId={selectedJobId}
+        onSelectJob={onSelectJob}
         isAttention
       />
 
@@ -131,6 +142,8 @@ export function WorkList({ items, today, people }: WorkListProps) {
         items={buckets.upcoming}
         today={today}
         peopleByInitials={peopleByInitials}
+        selectedJobId={selectedJobId}
+        onSelectJob={onSelectJob}
       />
 
       <WorkSection
@@ -139,6 +152,8 @@ export function WorkList({ items, today, people }: WorkListProps) {
         items={buckets.completed}
         today={today}
         peopleByInitials={peopleByInitials}
+        selectedJobId={selectedJobId}
+        onSelectJob={onSelectJob}
         collapsible
         isExpanded={showCompleted}
         onToggleExpand={() => setShowCompleted((prev) => !prev)}
