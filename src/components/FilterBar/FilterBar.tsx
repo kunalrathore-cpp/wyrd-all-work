@@ -2,7 +2,25 @@ import { useEffect, useRef } from 'react';
 import type { WorkPriority, WorkStatus } from '../../types/work';
 import type { ActiveFilterChip, OwnerWorkload, WorkFilters } from '../../utils/filters';
 import { CloseIcon, SearchIcon } from '../icons/Icons';
+import { SelectMenu, type SelectOption } from '../SelectMenu/SelectMenu';
 import styles from './FilterBar.module.css';
+
+const PRIORITY_OPTIONS: readonly SelectOption<WorkPriority | 'all'>[] = [
+  { value: 'all', label: 'All priorities' },
+  { value: 'urgent', label: 'Urgent' },
+  { value: 'high', label: 'High' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'low', label: 'Low' },
+];
+
+const STATUS_OPTIONS: readonly SelectOption<WorkStatus | 'all'>[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'blocked', label: 'Blocked' },
+  { value: 'client_review', label: 'Client review' },
+  { value: 'in_progress', label: 'In progress' },
+  { value: 'todo', label: 'To do' },
+  { value: 'done', label: 'Done' },
+];
 
 interface FilterBarProps {
   filters: WorkFilters;
@@ -76,42 +94,23 @@ export function FilterBar({
         </div>
 
         <div className={styles.selectGroup}>
-          <label htmlFor="filter-priority" className="sr-only">
-            Filter by priority
-          </label>
-          <select
+          <SelectMenu
             id="filter-priority"
-            className={styles.select}
+            ariaLabel="Filter by priority"
             value={filters.priority}
-            onChange={(event) =>
-              onPatchFilters({ priority: event.target.value as WorkPriority | 'all' })
-            }
-          >
-            <option value="all">All priorities</option>
-            <option value="urgent">Urgent</option>
-            <option value="high">High</option>
-            <option value="normal">Normal</option>
-            <option value="low">Low</option>
-          </select>
+            options={PRIORITY_OPTIONS}
+            isFiltered={filters.priority !== 'all'}
+            onChange={(priority) => onPatchFilters({ priority })}
+          />
 
-          <label htmlFor="filter-status" className="sr-only">
-            Filter by status
-          </label>
-          <select
+          <SelectMenu
             id="filter-status"
-            className={styles.select}
+            ariaLabel="Filter by status"
             value={filters.status}
-            onChange={(event) =>
-              onPatchFilters({ status: event.target.value as WorkStatus | 'all' })
-            }
-          >
-            <option value="all">All statuses</option>
-            <option value="blocked">Blocked</option>
-            <option value="client_review">Client review</option>
-            <option value="in_progress">In progress</option>
-            <option value="todo">To do</option>
-            <option value="done">Done</option>
-          </select>
+            options={STATUS_OPTIONS}
+            isFiltered={filters.status !== 'all'}
+            onChange={(status) => onPatchFilters({ status })}
+          />
 
           <button
             type="button"

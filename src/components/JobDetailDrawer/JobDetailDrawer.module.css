@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 14, 11, 0.45);
+  background: var(--bg-backdrop);
   z-index: 60;
   animation: backdropFade var(--duration-base) var(--ease-out-expo);
 }

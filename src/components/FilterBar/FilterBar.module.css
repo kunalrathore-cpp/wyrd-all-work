@@ -42,6 +42,11 @@
   color: var(--faint);
 }
 
+.searchInput::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .searchInput:focus {
   outline: none;
   border-color: var(--ink-soft);
@@ -83,16 +88,6 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.select {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  color: var(--ink);
-  font-size: 12.5px;
-  cursor: pointer;
 }
 
 .toggleButton {
@@ -211,7 +206,7 @@
 }
 
 .ownerPillActive .ownerRisk {
-  color: var(--brand-gold);
+  color: var(--danger-on-inverted);
 }
 
 .chipsRow {
@@ -276,9 +271,5 @@
 
   .selectGroup {
     width: 100%;
-  }
-
-  .select {
-    flex: 1 1 auto;
   }
 }

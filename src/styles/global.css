@@ -40,6 +40,11 @@ button {
   outline-offset: 2px;
 }
 
+::selection {
+  background: var(--bg-gold-soft);
+  color: var(--ink);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
